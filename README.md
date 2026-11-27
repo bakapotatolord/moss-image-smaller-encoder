@@ -93,7 +93,10 @@ The portrait and watercolor 4B images were freshly rendered with the 1,600-promp
 ## What you need
 
 - A working MOSS Image workflow and a ComfyUI installation that supports MOSS Image and Qwen3.5.
-- A Qwen3.5 text encoder (4B, 2B or 0.8B). For 4B, the tested checkpoint is [Qwen3.5-4B INT8 ConvRot](https://huggingface.co/beycanai/Qwen-LM/resolve/main/Qwen3.5-4B_int8_convrot.safetensors?download=true). Your ComfyUI installation must support loading the checkpoint's quantization format.
+- A Qwen3.5 text encoder (4B, 2B or 0.8B). The tested checkpoints are all INT8 ConvRot; your ComfyUI installation must support loading that quantization format:
+  - 4B: [Qwen3.5-4B_int8_convrot.safetensors](https://huggingface.co/beycanai/Qwen-LM/resolve/main/Qwen3.5-4B_int8_convrot.safetensors?download=true)
+  - 2B: [qwen3.5_2b_int8_convrot.safetensors](https://huggingface.co/Winnougan/Qwen-3.5-INT8-Convrot-Comfy/resolve/main/qwen3.5_2b_int8_convrot.safetensors?download=true)
+  - 0.8B: [qwen3.5_0.8b_int8_convrot.safetensors](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot/resolve/main/qwen3.5_0.8b_int8_convrot.safetensors?download=true)
 - The projection adapter made for that encoder size. Weights are provided as release downloads, separately from the Git checkout:
 
 | Encoder | Adapter | Size |

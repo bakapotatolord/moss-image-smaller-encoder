@@ -142,13 +142,51 @@ class NodeChecks(unittest.TestCase):
         for x in (torch.zeros(1, 2, 4096), torch.zeros(2, 2560), torch.full((1, 2, 2560), float("nan"))):
             with self.assertRaises(ValueError):
                 node.project(x, self.adapter)
-        for name in ("qwen35_9b", "qwen3_4b", "qwen35_2b"):
+        for name in ("qwen35_9b", "qwen3_4b"):
             clip = FakeClip()
             clip.cond_stage_model.clip_name = name
             with self.assertRaises(ValueError):
                 self.apply(clip)
         with self.assertRaisesRegex(ValueError, "already has"):
             self.apply(self.apply(FakeClip()))
+
+    def test_08b_adapter_accepts_matching_encoder_and_rejects_mismatches(self):
+        adapter = {"weight": torch.zeros(1024, 4096, dtype=torch.float16),
+                   "mean_in": torch.zeros(1024), "std_in": torch.ones(1024),
+                   "mean_out": torch.zeros(4096), "std_out": torch.ones(4096)}
+        save_file(adapter, self.path, metadata=META)
+        clip = FakeClip()
+        clip.cond_stage_model.clip_name = "qwen35_08b"
+        adapted = self.apply(clip)
+        self.assertEqual(adapted.tokenize("hello"), {"qwen35_08b": TOKENS["qwen35_4b"]})
+        self.assertEqual(node.project(torch.ones(1, 2, 1024), adapted._adapter).shape, (1, 2, 4096))
+        adapted._clip.encode_from_tokens = lambda tokens, **kwargs: {
+            "cond": torch.ones(1, 2, 1024), "attention_mask": torch.ones(1, 2), "pooled_output": None}
+        self.assertEqual(adapted.encode_from_tokens_scheduled(adapted.tokenize("hello"))[0][0].shape, (1, 2, 4096))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.apply(FakeClip())
+        save_file(self.adapter, self.path, metadata=META)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.apply(clip)
+
+    def test_2b_adapter_accepts_matching_encoder_and_rejects_mismatch(self):
+        save_file({"weight": torch.zeros(2048, 4096, dtype=torch.float16),
+                   "mean_in": torch.zeros(2048), "std_in": torch.ones(2048),
+                   "mean_out": torch.zeros(4096), "std_out": torch.ones(4096)}, self.path, metadata=META)
+        clip = FakeClip()
+        clip.cond_stage_model.clip_name = "qwen35_2b"
+        adapted = self.apply(clip)
+        adapted._clip.encode_from_tokens = lambda tokens, **kwargs: {
+            "cond": torch.ones(1, 2, 2048), "attention_mask": torch.ones(1, 2), "pooled_output": None}
+        result = adapted.encode_from_tokens_scheduled(adapted.tokenize("hello"))[0][0]
+        self.assertEqual(tuple(result.shape), (1, 2, 4096))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.apply(FakeClip())
+
+    def test_rejects_residual_mlp_format(self):
+        save_file(self.adapter, self.path, metadata={**META, "format": "potatoforge_moss_encoder_residual_mlp_v1"})
+        with self.assertRaisesRegex(ValueError, "projection adapter"):
+            node.load_adapter(self.path)
 
     def test_encoder_options_reset_after_failure(self):
         clip = FakeClip(fail=True)

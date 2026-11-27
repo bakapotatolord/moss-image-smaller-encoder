@@ -1,6 +1,6 @@
 # MOSS Image Smaller Encoder
 
-Use **Qwen3.5-4B** instead of MOSS Image's original Qwen3.5-9B text encoder in ComfyUI. Select a compatible projection adapter in a visible node, then write your prompts in the normal **CLIP Text Encode** node.
+Use **Qwen3.5-4B**, **2B** or **0.8B** instead of MOSS Image's original Qwen3.5-9B text encoder in ComfyUI. Select a compatible projection adapter in a visible node, then write your prompts in the normal **CLIP Text Encode** node.
 
 ## Credits
 
@@ -93,16 +93,22 @@ The portrait and watercolor 4B images were freshly rendered with the 1,600-promp
 ## What you need
 
 - A working MOSS Image workflow and a ComfyUI installation that supports MOSS Image and Qwen3.5.
-- A Qwen3.5-4B text encoder. The tested checkpoint is [Qwen3.5-4B INT8 ConvRot](https://huggingface.co/beycanai/Qwen-LM/resolve/main/Qwen3.5-4B_int8_convrot.safetensors?download=true). Your ComfyUI installation must support loading its quantization format.
-- Download the [1,600-prompt ridge projection adapter](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_4b_to_9b_1600_train.safetensors) (`moss_qwen35_4b_to_9b_1600_train.safetensors`, approximately 21 MB). Weights are provided as a release download, separately from the Git checkout.
+- A Qwen3.5 text encoder (4B, 2B or 0.8B). For 4B, the tested checkpoint is [Qwen3.5-4B INT8 ConvRot](https://huggingface.co/beycanai/Qwen-LM/resolve/main/Qwen3.5-4B_int8_convrot.safetensors?download=true). Your ComfyUI installation must support loading the checkpoint's quantization format.
+- The projection adapter made for that encoder size. Weights are provided as release downloads, separately from the Git checkout:
 
-Choose **Qwen3.5-4B**, not Qwen3-VL-4B. They are different model families.
+| Encoder | Adapter | Size |
+| --- | --- | ---: |
+| Qwen3.5-4B | [`moss_qwen35_4b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_4b_to_9b_1600_train.safetensors) | ~21 MB |
+| Qwen3.5-2B | [`moss_qwen35_2b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_2b_to_9b_1600_train.safetensors) | ~17 MB |
+| Qwen3.5-0.8B | [`moss_qwen35_08b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_08b_to_9b_1600_train.safetensors) | ~8 MB |
+
+Each adapter works only with its own encoder size. Choose **Qwen3.5**, not Qwen3-VL; they are different model families. The comparison images above use 4B; the 2B and 0.8B adapters have not been evaluated on images in this README.
 
 ## Install
 
 1. Place this repository in `ComfyUI/custom_nodes/moss-image-smaller-encoder`.
-2. Place your Qwen3.5-4B checkpoint in `ComfyUI/models/text_encoders/`.
-3. Place `moss_qwen35_4b_to_9b_1600_train.safetensors` in `ComfyUI/models/moss_encoder_adapters/`. You can also use the `adapters/` folder inside this repository.
+2. Place your Qwen3.5 checkpoint in `ComfyUI/models/text_encoders/`.
+3. Place the matching adapter in `ComfyUI/models/moss_encoder_adapters/`. You can also use the `adapters/` folder inside this repository, or subfolders such as `moss_encoder_adapters/2B/`.
 4. Restart ComfyUI.
 
 The node uses ComfyUI's existing Torch, safetensors and tokenizer dependencies. No additional packages are required.
@@ -113,10 +119,10 @@ The included [workflow.json](workflow.json) uses the [MOSS Image Base 8-step DMD
 
 **Load CLIP -> Load LoRA (optional) -> MOSS Smaller Encoder Adapter -> CLIP Text Encode -> KSampler**
 
-1. In **Load CLIP**, select your Qwen3.5-4B checkpoint and set **type** to **moss_image**.
+1. In **Load CLIP**, select your Qwen3.5 checkpoint and set **type** to **moss_image**.
 2. Add **MOSS Smaller Encoder Adapter** from `conditioning/MOSS`.
 3. Connect the CLIP output of **Load CLIP** to the adapter node. If you use **Load LoRA**, connect its CLIP output instead.
-4. Select `moss_qwen35_4b_to_9b_1600_train.safetensors` in **adapter_name**.
+4. Select the adapter for your encoder size in **adapter_name**, for example `moss_qwen35_4b_to_9b_1600_train.safetensors` for 4B.
 5. Connect the adapter's CLIP output to the normal **CLIP Text Encode** node. Enter your prompt there.
 6. Connect the text encoder's CONDITIONING output to KSampler's positive input.
 
@@ -126,9 +132,9 @@ For a CFG 1 workflow, connect the positive conditioning through **ConditioningZe
 
 ## Compatibility
 
-Use a projection adapter made for **Qwen3.5-4B -> MOSS's Qwen3.5-9B feature space**. The node accepts `.safetensors` files with the `potatoforge_moss_encoder_projection_v1` format and final normalized 2560-to-4096 features. LoRA files and ClipProj adapters cannot be selected as substitutes.
+Use a projection adapter made for your encoder size, mapping it into **MOSS's Qwen3.5-9B feature space**. The node accepts `.safetensors` files with the `potatoforge_moss_encoder_projection_v1` format and final normalized features: 2560-to-4096 for 4B, 2048-to-4096 for 2B and 1024-to-4096 for 0.8B. The node checks that the adapter matches the loaded encoder. LoRA files and ClipProj adapters cannot be selected as substitutes.
 
-You can keep compatible LoRAs before the adapter node. The adapter preserves their patches when cloning CLIP, but it does not convert a 9B text-encoder LoRA into a 4B LoRA. Real text-encoder LoRAs and scheduled encoder hooks have not been evaluated.
+You can keep compatible LoRAs before the adapter node. The adapter preserves their patches when cloning CLIP, but it does not convert a 9B text-encoder LoRA into a smaller-encoder LoRA. Real text-encoder LoRAs and scheduled encoder hooks have not been evaluated.
 
 Use text-only prompts with the standard CLIP Text Encode node. MOSS treats prompt-weight syntax such as `(word:1.2)` as literal text. Image inputs and specialized nodes that bypass CLIP's encoding methods are unsupported.
 
@@ -144,26 +150,40 @@ Expect differences from the original 9B encoder. The six image pairs above use t
 
 The adapter passed the loader and projection parity checks on all 400 cached test prompts. Those checks verify saved-weight compatibility and projection math; the displayed images are separate fresh generations using the matched local 8-step workflow.
 
+### 2B and 0.8B adapters
+
+The 2B and 0.8B ridge adapters use the same 1,600 training prompts and 400 validation prompts, measured on a 408-prompt held-out test set:
+
+| Encoder | Content-token relative L2 | Cosine |
+| --- | ---: | ---: |
+| Qwen3.5-2B | 0.4590 | 0.8855 |
+| Qwen3.5-0.8B | 0.5038 | 0.8611 |
+
+Smaller encoders reconstruct the 9B features less closely than 4B, so expect larger differences from the original encoder. These are feature measurements only; image quality has not been established.
+
 The [earlier 800-prompt release](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/tag/adapter-800-train) remains available if you prefer it.
 
 <details>
 <summary>Verify the adapter download</summary>
 
-SHA-256 for `moss_qwen35_4b_to_9b_1600_train.safetensors`:
+SHA-256:
 
 ```text
-df5ed7fa15f4c628ad6cb3539d9cd16d68f198df9cd1e07740e9bd7b162c954b
+df5ed7fa15f4c628ad6cb3539d9cd16d68f198df9cd1e07740e9bd7b162c954b  moss_qwen35_4b_to_9b_1600_train.safetensors
+87a23bac3e1714934bc33654ec53a33839d356ad2295f2d3563b8fe21fcdddee  moss_qwen35_2b_to_9b_1600_train.safetensors
+e6c8d748c456916183f2179a73b72a0d01ce9c404d4246ff6ab084ef6f52006b  moss_qwen35_08b_to_9b_1600_train.safetensors
 ```
 
 </details>
 
 ## How it works
 
-The adapter node prepares a cloned CLIP branch with MOSS's prompt template and final normalized encoder output. When CLIP Text Encode runs, the adapter converts each token's 2560 features into the 4096 features MOSS expects. Projection runs on CPU in FP32, with FP16 output rounding. The encoder and diffusion-model weights stay unchanged, and you can still use the original CLIP branch separately.
+The adapter node prepares a cloned CLIP branch with MOSS's prompt template and final normalized encoder output. When CLIP Text Encode runs, the adapter converts each token's features (2560 for 4B, 2048 for 2B, 1024 for 0.8B) into the 4096 features MOSS expects. Projection runs on CPU in FP32, with FP16 output rounding. The encoder and diffusion-model weights stay unchanged, and you can still use the original CLIP branch separately.
 
 ## Troubleshooting
 
 - **The adapter list is empty:** check the adapter's folder and `.safetensors` extension, then restart ComfyUI.
-- **The node asks for Qwen3.5-4B:** check the selected text encoder. Qwen3-VL-4B and the original 9B checkpoint are unsupported inputs.
+- **The node asks for Qwen3.5-0.8B, 2B or 4B:** check the selected text encoder. Qwen3-VL and the original 9B checkpoint are unsupported inputs.
+- **The adapter does not match the selected text encoder:** select the adapter made for the encoder size you loaded.
 - **The adapter format or shape is rejected:** use a compatible MOSS projection file. Renaming another adapter or LoRA will not convert it.
 - **ComfyUI cannot load the encoder checkpoint:** check that your installation supports the checkpoint's quantization format. This node applies the projection after encoder loading.

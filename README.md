@@ -1,6 +1,6 @@
 # MOSS Image Smaller Encoder
 
-Use **Qwen3.5-4B**, **2B** or **0.8B** instead of MOSS Image's original Qwen3.5-9B text encoder in ComfyUI. Select a compatible projection adapter in a visible node, then write your prompts in the normal **CLIP Text Encode** node.
+Use **Qwen3.5-4B** (recommended) instead of MOSS Image's original Qwen3.5-9B text encoder in ComfyUI. Experimental **2B** and **0.8B** adapters are also available. Select a compatible projection adapter in a visible node, then write your prompts in the normal **CLIP Text Encode** node.
 
 ## Credits
 
@@ -99,13 +99,13 @@ The portrait and watercolor 4B images were freshly rendered with the 1,600-promp
   - 0.8B: [qwen3.5_0.8b_int8_convrot.safetensors](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot/resolve/main/qwen3.5_0.8b_int8_convrot.safetensors?download=true)
 - The projection adapter made for that encoder size. Weights are provided as release downloads, separately from the Git checkout:
 
-| Encoder | Adapter | Size |
-| --- | --- | ---: |
-| Qwen3.5-4B | [`moss_qwen35_4b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_4b_to_9b_1600_train.safetensors) | ~21 MB |
-| Qwen3.5-2B | [`moss_qwen35_2b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_2b_to_9b_1600_train.safetensors) | ~17 MB |
-| Qwen3.5-0.8B | [`moss_qwen35_08b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_08b_to_9b_1600_train.safetensors) | ~8 MB |
+| Encoder | Status | Adapter | Size |
+| --- | --- | --- | ---: |
+| Qwen3.5-4B | **Recommended** | [`moss_qwen35_4b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_4b_to_9b_1600_train.safetensors) | ~21 MB |
+| Qwen3.5-2B | Experimental | [`moss_qwen35_2b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_2b_to_9b_1600_train.safetensors) | ~17 MB |
+| Qwen3.5-0.8B | Experimental | [`moss_qwen35_08b_to_9b_1600_train.safetensors`](https://github.com/bakapotatolord/moss-image-smaller-encoder/releases/download/adapter-1600-train/moss_qwen35_08b_to_9b_1600_train.safetensors) | ~8 MB |
 
-Each adapter works only with its own encoder size. Choose **Qwen3.5**, not Qwen3-VL; they are different model families. The comparison images above use 4B; the 2B and 0.8B adapters have not been evaluated on images in this README.
+Each adapter works only with its own encoder size. Choose **Qwen3.5**, not Qwen3-VL; they are different model families. Start with **4B**: it has the closest match to the 9B features and is the only size with image comparisons above. The **2B and 0.8B** adapters are for experimentation: they use less memory but reconstruct the 9B features less closely, and their image quality has not been evaluated.
 
 ## Install
 
@@ -153,7 +153,7 @@ Expect differences from the original 9B encoder. The six image pairs above use t
 
 The adapter passed the loader and projection parity checks on all 400 cached test prompts. Those checks verify saved-weight compatibility and projection math; the displayed images are separate fresh generations using the matched local 8-step workflow.
 
-### 2B and 0.8B adapters
+### Experimental 2B and 0.8B adapters
 
 The 2B and 0.8B ridge adapters use the same 1,600 training prompts and 400 validation prompts, measured on a 408-prompt held-out test set:
 

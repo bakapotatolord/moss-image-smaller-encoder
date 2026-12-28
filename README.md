@@ -94,9 +94,9 @@ The portrait and watercolor 4B images were freshly rendered with the 1,600-promp
 
 - A working MOSS Image workflow and a ComfyUI installation that supports MOSS Image and Qwen3.5.
 - A Qwen3.5 text encoder (4B, 2B or 0.8B). The tested checkpoints are all INT8 ConvRot; your ComfyUI installation must support loading that quantization format:
-  - 4B: [qwen3.5_4b_int8_convrot_textonly.safetensors](https://huggingface.co/PotatoForge/qwen3.5-4b-int8-textonly/resolve/main/qwen3.5_4b_int8_convrot_textonly.safetensors?download=true) (3.93 GiB, text-only; made from [beycanai's 4.49 GiB file](https://huggingface.co/beycanai/Qwen-LM), which also works)
-  - 2B: [qwen3.5_2b_int8_convrot_textonly.safetensors](https://huggingface.co/PotatoForge/qwen3.5-2b-int8-textonly/resolve/main/qwen3.5_2b_int8_convrot_textonly.safetensors?download=true) (1.81 GiB, text-only; made from [Winnougan's 2.75 GiB file](https://huggingface.co/Winnougan/Qwen-3.5-INT8-Convrot-Comfy), which also works)
-  - 0.8B: [qwen3.5_0.8b_int8_convrot_textonly.safetensors](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot/resolve/main/qwen3.5_0.8b_int8_convrot_textonly.safetensors?download=true) (0.72 GiB, text-only; the [full 1.11 GiB file](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot) also works)
+  - 4B: [Qwen3.5-4B_int8_convrot.safetensors](https://huggingface.co/beycanai/Qwen-LM/resolve/main/Qwen3.5-4B_int8_convrot.safetensors?download=true) (4.49 GiB). Smaller alternative: [text-only](https://huggingface.co/PotatoForge/qwen3.5-4b-int8-textonly/resolve/main/qwen3.5_4b_int8_convrot_textonly.safetensors?download=true) (3.93 GiB)
+  - 2B: [qwen3.5_2b_int8_convrot.safetensors](https://huggingface.co/Winnougan/Qwen-3.5-INT8-Convrot-Comfy/resolve/main/qwen3.5_2b_int8_convrot.safetensors?download=true) (2.75 GiB). Smaller alternative: [text-only](https://huggingface.co/PotatoForge/qwen3.5-2b-int8-textonly/resolve/main/qwen3.5_2b_int8_convrot_textonly.safetensors?download=true) (1.81 GiB)
+  - 0.8B: [qwen3.5_0.8b_int8_convrot.safetensors](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot/resolve/main/qwen3.5_0.8b_int8_convrot.safetensors?download=true) (1.11 GiB). Smaller alternative: [text-only](https://huggingface.co/PotatoForge/qwen3.5-0.8b-int8-convrot/resolve/main/qwen3.5_0.8b_int8_convrot_textonly.safetensors?download=true) (0.72 GiB)
 - The projection adapter made for that encoder size. Weights are provided as release downloads, separately from the Git checkout:
 
 | Encoder | Status | Adapter | Size |
